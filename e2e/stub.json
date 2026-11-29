@@ -1,0 +1,26 @@
+{
+  "id": "e2eStub0000001",
+  "name": "internetdata stand-in",
+  "active": false,
+  "settings": {},
+  "connections": {
+    "Start": {"main": [[{"node": "Capped", "type": "main", "index": 0}]]},
+    "Capped": {"main": [[{"node": "Full", "type": "main", "index": 0}]]},
+    "Full": {"main": [[{"node": "Spent day", "type": "main", "index": 0}]]},
+    "Spent day": {"main": [[{"node": "Capped, stopping", "type": "main", "index": 0}]]}
+  },
+  "nodes": [
+    {"id": "s1", "name": "Start", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1, "position": [0, 0], "parameters": {}},
+    {"id": "s2", "name": "Capped", "type": "n8n-nodes-internetdata.internetData", "typeVersion": 1, "position": [200, 0],
+     "onError": "continueRegularOutput", "parameters": {"authentication": "apiKey", "resource": "ip", "operation": "lookup", "ip": "146.70.116.130"},
+     "credentials": {"internetDataApi": {"id": "e2eKey00000002", "name": "Not a key"}}},
+    {"id": "s3", "name": "Full", "type": "n8n-nodes-internetdata.internetData", "typeVersion": 1, "position": [400, 0],
+     "parameters": {"authentication": "apiKey", "resource": "ip", "operation": "lookup", "ip": "1.1.1.1"},
+     "credentials": {"internetDataApi": {"id": "e2eKey00000002", "name": "Not a key"}}},
+    {"id": "s4", "name": "Spent day", "type": "n8n-nodes-internetdata.internetData", "typeVersion": 1, "position": [600, 0],
+     "onError": "continueRegularOutput", "parameters": {"authentication": "none", "resource": "ip", "operation": "lookup", "ip": "8.8.8.8"}},
+    {"id": "s5", "name": "Capped, stopping", "type": "n8n-nodes-internetdata.internetData", "typeVersion": 1, "position": [800, 0],
+     "parameters": {"authentication": "apiKey", "resource": "ip", "operation": "lookup", "ip": "146.70.116.130"},
+     "credentials": {"internetDataApi": {"id": "e2eKey00000002", "name": "Not a key"}}}
+  ]
+}

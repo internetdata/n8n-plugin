@@ -21,6 +21,8 @@ In n8n, open Settings > Community Nodes, choose Install, and enter `n8n-nodes-in
 
 Each answer is the API's JSON as is, one item per input item. The node is usable as a tool by n8n's AI Agent.
 
+Once your organization's lookups with every field are used up, a lookup with a key fails. Turn on Continue On Fail to carry on with the basics: the item holds the `error`, and the answer as `result`. A lookup the API refuses fails with the API's own message.
+
 ## Example Workflow
 
 Paste this into an n8n canvas: a manual trigger, then the InternetData node looking up `8.8.8.8` with no key.
@@ -48,7 +50,7 @@ Tested with n8n 2.48.7 (`scripts/e2e.sh`, which runs the node inside n8n's own i
 
 ## Development
 
-`scripts/e2e.sh` builds and lints the node and runs its workflows in `e2e/` against the API, all in Docker. With `INTERNETDATA_KEY` set it also runs the keyed one.
+`scripts/e2e.sh` builds and lints the node and runs its workflows in `e2e/` against the API, all in Docker. With `INTERNETDATA_KEY` set it also runs the keyed one, and two run against a stand-in for the API.
 
 ## Other Integrations
 

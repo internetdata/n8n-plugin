@@ -1,0 +1,14 @@
+{
+  "id": "e2eStubSpent01",
+  "name": "internetdata stand-in, spent day",
+  "active": false,
+  "settings": {},
+  "connections": {
+    "Start": {"main": [[{"node": "Spent day, stopping", "type": "main", "index": 0}]]}
+  },
+  "nodes": [
+    {"id": "t1", "name": "Start", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1, "position": [0, 0], "parameters": {}},
+    {"id": "t2", "name": "Spent day, stopping", "type": "n8n-nodes-internetdata.internetData", "typeVersion": 1, "position": [200, 0],
+     "parameters": {"authentication": "none", "resource": "ip", "operation": "lookup", "ip": "8.8.8.8"}}
+  ]
+}

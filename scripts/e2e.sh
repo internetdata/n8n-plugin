@@ -2,7 +2,9 @@
 
 # Builds, lints and scans the node in a container, then runs it inside n8n's own image
 # against https://api.internetdata.io: the keyless lookups always, and with
-# INTERNETDATA_KEY set a keyed lookup, a bad address and a bad key. Every
+# INTERNETDATA_KEY set a keyed lookup, a bad address and a bad key. Then against
+# a stand-in served as api.internetdata.io on a network of the run's own, for
+# what prod can't be made to answer: a capped answer and a spent day. Every
 # install, build and lint runs in a container: the dev dependencies are n8n's.
 #
 # n8n's lint looks for package.json from the file upwards and stops one level
@@ -20,7 +22,9 @@ main() {
     local repo
     repo="$(pwd)"
     HOME_DIR="$(mktemp -d)"
-    trap 'rm -rf "$HOME_DIR"' EXIT
+    NET="n8n-e2e-$$"
+    N8N_ARGS=()
+    trap cleanup EXIT
     docker run --rm --memory 6g --cpus 4 -e CI=true -v "$repo":/work/n8n-plugin \
         -v "$repo/.git":/work/n8n-plugin/.git:ro -w /work/n8n-plugin \
         "$NODE_IMAGE" sh -c 'npm ci --ignore-scripts --no-audit --no-fund && npm run build && npm run lint &&
@@ -31,6 +35,30 @@ main() {
     else
         echo "skipped: keyed, INTERNETDATA_KEY is unset"
     fi
+    stand_in "$repo" "$HOME_DIR"
+    run_workflow "$repo" "$HOME_DIR" stub e2eStub0000001
+    run_workflow "$repo" "$HOME_DIR" stub-spent e2eStubSpent01
+}
+
+cleanup() {
+    docker rm -f "$NET-api" > /dev/null 2>&1 || true
+    docker network rm "$NET" > /dev/null 2>&1 || true
+    rm -rf "$HOME_DIR"
+}
+
+# Starts e2e/stub.mjs as api.internetdata.io on its own network, under a
+# certificate made for the run, which n8n is then told to trust.
+stand_in() {
+    local repo="$1" home="$2"
+    mkdir -p "$home/certs"
+    docker run --rm -v "$home/certs":/certs "$NODE_IMAGE" openssl req -x509 -newkey rsa:2048 -nodes -days 1 \
+        -subj /CN=api.internetdata.io -addext subjectAltName=DNS:api.internetdata.io \
+        -keyout /certs/key.pem -out /certs/cert.pem 2> /dev/null
+    chmod 644 "$home/certs/key.pem" "$home/certs/cert.pem"
+    docker network create "$NET" > /dev/null
+    docker run -d --rm --name "$NET-api" --network "$NET" --network-alias api.internetdata.io \
+        -v "$home/certs":/certs:ro -v "$repo/e2e":/e2e:ro "$NODE_IMAGE" node /e2e/stub.mjs > /dev/null
+    N8N_ARGS=(--network "$NET" -e NODE_EXTRA_CA_CERTS=/certs/cert.pem -v "$home/certs":/certs:ro)
 }
 
 # Runs e2e/<kind>.json in a fresh n8n home with the package installed where n8n
@@ -41,20 +69,23 @@ run_workflow() {
     mkdir -p "$home/n8n/nodes/node_modules/$PKG"
     chmod -R 777 "$home/n8n"
     local steps="n8n import:workflow --input=/home/node/.n8n/nodes/node_modules/$PKG/e2e/$kind.json"
-    if [ "$kind" = "keyed" ]; then
+    if [ "$kind" != "keyless" ]; then
         steps="printf '%s' \"\$CREDS\" > /tmp/creds.json && n8n import:credentials --input=/tmp/creds.json && $steps"
     fi
-    steps="$steps && n8n execute --id=$id --rawOutput > /home/node/.n8n/$kind.out"
-    docker run --rm --memory 4g --cpus 4 --entrypoint sh -e N8N_DIAGNOSTICS_ENABLED=false \
-        -e CREDS="$(credentials)" -v "$home/n8n":/home/node/.n8n \
+    # A workflow a node stops still prints its run, and exits 1.
+    steps="$steps && { n8n execute --id=$id --rawOutput > /home/node/.n8n/$kind.out || true; }"
+    docker run --rm --memory 4g --cpus 4 --entrypoint sh -e N8N_DIAGNOSTICS_ENABLED=false "${N8N_ARGS[@]}" \
+        -e CREDS="$(credentials "$kind")" -v "$home/n8n":/home/node/.n8n \
         -v "$repo":"/home/node/.n8n/nodes/node_modules/$PKG":ro "$N8N_IMAGE" -c "$steps"
     docker run --rm -v "$repo/e2e":/e2e:ro -v "$home/n8n":/out:ro "$NODE_IMAGE" \
         node /e2e/check.mjs "/out/$kind.out" "$kind"
 }
 
 # The keyed workflow's two credentials: the key under test, and one that is not.
+# The stand-in's workflows take only the second: the stand-in reads any key.
 credentials() {
-    if [ -z "${INTERNETDATA_KEY:-}" ]; then
+    if [ "${1:-}" != "keyed" ]; then
+        printf '[{"id":"e2eKey00000002","name":"Not a key","type":"internetDataApi","data":{"apiKey":"not-a-key"}}]'
         return
     fi
     printf '[{"id":"e2eKey00000001","name":"InternetData key","type":"internetDataApi","data":{"apiKey":"%s"}},' \
