@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 0.1.3 - 2026-11-29
+
+### Fixes
+
+- Fail a capped answer, and headline a refusal with the API's own words ([`ea30bde`](https://github.com/internetdata/n8n-plugin/commit/ea30bdebe8ed28f94a9a2604d5713deddaaa303a))
+
 ## 0.1.2 - 2026-11-29
 
 ### Fixes
