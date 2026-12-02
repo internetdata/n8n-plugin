@@ -9,7 +9,11 @@ import type {
 } from 'n8n-workflow';
 import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
+import { version } from '../../package.json';
+
 const BASE_URL = 'https://api.internetdata.io';
+// Brand first, as every InternetData client names itself, so the API's usage counts the node's lookups.
+const USER_AGENT = `internetdata-n8n/${version}`;
 
 // An answer past the organization's lookups with every field carries `cap_reached: true` and the basics
 // alone. It fails the item, so a workflow built on the other fields never runs on without them.
@@ -166,6 +170,7 @@ export class InternetData implements INodeType {
             const options: IHttpRequestOptions = {
                 method: 'GET',
                 url: BASE_URL + lookupPath(resource, value),
+                headers: { 'User-Agent': USER_AGENT },
                 json: true,
             };
             let answer: IDataObject;

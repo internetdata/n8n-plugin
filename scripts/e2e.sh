@@ -78,7 +78,7 @@ run_workflow() {
         -e CREDS="$(credentials "$kind")" -v "$home/n8n":/home/node/.n8n \
         -v "$repo":"/home/node/.n8n/nodes/node_modules/$PKG":ro "$N8N_IMAGE" -c "$steps"
     docker run --rm -v "$repo/e2e":/e2e:ro -v "$home/n8n":/out:ro "$NODE_IMAGE" \
-        node /e2e/check.mjs "/out/$kind.out" "$kind"
+        node /e2e/check.mjs "/out/$kind.out" "$kind" "$(jq -r .version package.json)"
 }
 
 # The keyed workflow's two credentials: the key under test, and one that is not.

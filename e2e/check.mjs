@@ -2,7 +2,7 @@
 // error, to what the API answers, printing one line per check and exiting 1 on any miss.
 import { readFileSync } from 'node:fs';
 
-const [file, kind] = process.argv.slice(2);
+const [file, kind, version] = process.argv.slice(2);
 const text = readFileSync(file, 'utf8');
 // The run's JSON starts and ends at a line's start; a workflow a node stops prints its error after it.
 const start = text.indexOf('\n{') + 1;
@@ -21,6 +21,7 @@ const checks = kind === 'keyed' ? [
 ] : kind === 'stub' ? [
     ['Capped', (j) => j.error === CAPPED && j.result?.cap_reached === true && j.result?.asn?.asn === 9009, 'a capped answer fails the item, with its basics as the result'],
     ['Full', (j) => j.ip === '1.1.1.1' && j.cap_reached === false && j.error === undefined, 'an answer within the lookups is the item'],
+    ['Full', (j) => j.user_agent === `internetdata-n8n/${version}`, 'a lookup names the node and its version, brand first'],
     ['Spent day', (j) => j.error === SPENT, "a spent day without a key is the API's own words"],
     ['Capped, stopping', (j, e) => e?.message === CAPPED, 'without Continue On Fail a capped answer stops the workflow'],
 ] : kind === 'stub-spent' ? [
