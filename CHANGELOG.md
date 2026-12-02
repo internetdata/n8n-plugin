@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 0.1.4 - 2026-12-02
+
+### Fixes
+
+- Name the node in its User-Agent, internetdata-n8n/<version> ([`5d35851`](https://github.com/internetdata/n8n-plugin/commit/5d35851621da98bf378fe962bd9f9a4e60233307))
+
 ## 0.1.3 - 2026-11-29
 
 ### Fixes
