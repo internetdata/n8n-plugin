@@ -14,7 +14,7 @@
 set -euo pipefail
 
 NODE_IMAGE="node:24.15.0-bookworm"
-N8N_IMAGE="n8nio/n8n:2.49.5"
+N8N_IMAGE="n8nio/n8n:2.49.6"
 PKG="n8n-nodes-internetdata"
 
 main() {
