@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 0.1.5 - 2026-12-03
+
+### Fixes
+
+- A free key answers the basics on its quota, and a paid plan every field ([`a9c541e`](https://github.com/internetdata/n8n-plugin/commit/a9c541ec2c33f99abbec34f30c50cc0f688fc5b0))
+
 ## 0.1.4 - 2026-12-02
 
 ### Fixes
