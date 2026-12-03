@@ -15,11 +15,11 @@ const BASE_URL = 'https://api.internetdata.io';
 // Brand first, as every InternetData client names itself, so the API's usage counts the node's lookups.
 const USER_AGENT = `internetdata-n8n/${version}`;
 
-// An answer past the organization's lookups with every field carries `cap_reached: true` and the basics
+// An answer past the organization's quota carries `cap_reached: true` and the basics
 // alone. It fails the item, so a workflow built on the other fields never runs on without them.
-const CAPPED = 'Your organization\'s lookups with every field are used up, so this answer has the basics';
-const CAPPED_DESCRIPTION = 'They reset with the day on a free key. On a paid plan, raise the overage cap in ' +
-    'Billing. The answer\'s basics are in the item\'s result when Continue On Fail is on.';
+const CAPPED = 'Your organization\'s quota is used up, so this answer has the basics';
+const CAPPED_DESCRIPTION = 'Lookups answer in full again once the quota resets, or on a paid plan once the overage cap ' +
+    'is raised in Billing. The answer\'s basics are in the item\'s result when Continue On Fail is on.';
 
 type Resource = 'ip' | 'asn' | 'domain';
 
@@ -60,7 +60,7 @@ export class InternetData implements INodeType {
                     {
                         name: 'API Key',
                         value: 'apiKey',
-                        description: 'A paid plan or a free key\'s full answers',
+                        description: 'Every field on a paid plan, the basics on a free key',
                     },
                 ],
                 default: 'none',

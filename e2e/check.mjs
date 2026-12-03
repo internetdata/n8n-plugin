@@ -9,13 +9,13 @@ const start = text.indexOf('\n{') + 1;
 const runData = JSON.parse(text.slice(start, text.indexOf('\n}', start) + 2)).data.resultData.runData;
 let failed = 0;
 
-const CAPPED = "Your organization's lookups with every field are used up, so this answer has the basics";
+const CAPPED = "Your organization's quota is used up, so this answer has the basics";
 const SPENT = 'lookups without an API key are used up for today; a free key answers on: https://app.internetdata.io/auth/signup';
 
 const checks = kind === 'keyed' ? [
-    // Past its organization's lookups with every field a key's answer fails the item, and the IP node
-    // continues on fail, so its item is the error and the basics, which the shared CI key gets late in its day.
-    ['IP', (j) => (j.ip === '146.70.116.130' && typeof j.is_vpn === 'boolean') || (j.error === CAPPED && j.result?.ip === '146.70.116.130'), 'a key answers is_vpn, or the capped error and the basics once its full answers are spent'],
+    // A free key answers the basics, a paid one is_vpn too. Past its organization's quota a key's answer
+    // fails the item, and the IP node continues on fail, so its item is the error and the basics.
+    ['IP', (j) => (j.ip === '146.70.116.130' && j.asn?.asn > 0 && j.cap_reached === false) || (j.error === CAPPED && j.result?.ip === '146.70.116.130'), 'a key answers the basics, or the capped error and the basics past its quota'],
     ['Bad IP', (j) => typeof j.error === 'string' && j.error !== '', 'a bad address is an error item'],
     ['Bad key', (j) => /401|invalid API key|Authorization failed/i.test(j.error ?? ''), 'a bad key answers 401'],
 ] : kind === 'stub' ? [
