@@ -21,7 +21,7 @@ In n8n, open Settings > Community Nodes, choose Install, and enter `n8n-nodes-in
 
 Each answer is the API's JSON as is, one item per input item. The node is usable as a tool by n8n's AI Agent.
 
-Once your organization's quota is used up, a lookup with a key fails. Turn on Continue On Fail to carry on with the basics: the item holds the `error`, and the answer as `result`. A lookup the API refuses fails with the API's own message.
+Once your organization's quota is used up, a lookup with a key fails until it resets. A failed lookup carries the API's own message, and with Continue On Fail on, the item holds it as `error` and the workflow carries on.
 
 ## Example Workflow
 
