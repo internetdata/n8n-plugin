@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 0.1.6 - 2026-12-07
+
+### Fixes
+
+- README: a spent quota fails the lookup, with no answer to carry on with ([`b637c82`](https://github.com/internetdata/n8n-plugin/commit/b637c82f4a1f1c829f220daf6cdb0d94eff74877))
+
 ## 0.1.5 - 2026-12-03
 
 ### Fixes
