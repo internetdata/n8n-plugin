@@ -7,6 +7,8 @@ The official [InternetData](https://internetdata.io) node for [n8n](https://n8n.
 
 It looks up an IP address, an AS or a domain in a workflow. No key is needed to try it, and a paid plan answers every field ([pricing](https://internetdata.io/pricing)).
 
+n8n has verified it: [InternetData on n8n](https://n8n.io/integrations/internetdata/).
+
 ## Getting Started
 
 In n8n, open Settings > Community Nodes, choose Install, and enter `n8n-nodes-internetdata`. Then add the InternetData node to a workflow. Self-hosted n8n can also take it with `npm install --legacy-peer-deps n8n-nodes-internetdata` in `~/.n8n/nodes`: without that flag, npm also installs n8n's own `n8n-workflow`, whose native module fails to build in n8n's Docker image.
