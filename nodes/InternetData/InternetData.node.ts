@@ -60,7 +60,7 @@ export class InternetData implements INodeType {
                     {
                         name: 'API Key',
                         value: 'apiKey',
-                        description: 'Every field on a paid plan, the basics on a free key',
+                        description: 'The fields your plan includes',
                     },
                 ],
                 default: 'none',

@@ -5,7 +5,7 @@
 
 The official [InternetData](https://internetdata.io) node for [n8n](https://n8n.io).
 
-It looks up an IP address, an AS or a domain in a workflow. No key is needed to try it, and a paid plan answers every field ([pricing](https://internetdata.io/pricing)).
+It looks up an IP address, an AS or a domain in a workflow. No key is needed to try it, and a paid plan answers more fields, at the volume you need ([pricing](https://internetdata.io/pricing)).
 
 n8n has verified it: [InternetData on n8n](https://n8n.io/integrations/internetdata/).
 
@@ -44,7 +44,7 @@ Paste this into an n8n canvas: a manual trigger, then the InternetData node look
 
 ## Credentials
 
-Authentication defaults to None, which needs no key and answers the fields in the table above. For every field, on a paid plan, set Authentication to API Key and create an InternetData API credential with a key from the [console](https://app.internetdata.io), with the Lookups scope. The credential's test checks the key without spending a lookup.
+Authentication defaults to None, which needs no key and answers the fields in the table above. For the fields your plan includes, set Authentication to API Key and create an InternetData API credential with a key from the [console](https://app.internetdata.io), with the Lookups scope. The credential's test checks the key without spending a lookup.
 
 ## Compatibility
 
