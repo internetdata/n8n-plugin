@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 0.1.7 - 2026-12-15
+
+### Fixes
+
+- Say a paid plan answers more fields, not every field ([`6f90332`](https://github.com/internetdata/n8n-plugin/commit/6f90332c764b1afbcfacc1bd89e2911661d33173))
+
 ## 0.1.6 - 2026-12-07
 
 ### Fixes
