@@ -1,11 +1,11 @@
-# [<img src="https://s3.internetdata.io/internetdata-public/brand/mark.svg" alt="InternetData" height="28"/>](https://internetdata.io/) InternetData n8n Node
+# [<img src="https://s3.internetdata.io/internetdata-public/brand/mark.svg" alt="InternetData" height="28"/>](https://internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=n8n-plugin) InternetData n8n Node
 
 [![npm](https://img.shields.io/npm/v/n8n-nodes-internetdata)](https://www.npmjs.com/package/n8n-nodes-internetdata)
 [![license](https://img.shields.io/github/license/internetdata/n8n-plugin)](LICENSE)
 
-The official [InternetData](https://internetdata.io) node for [n8n](https://n8n.io).
+The official [InternetData](https://internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=n8n-plugin) node for [n8n](https://n8n.io).
 
-It looks up an IP address, an AS or a domain in a workflow. No key is needed to try it, and a paid plan answers more fields, at the volume you need ([pricing](https://internetdata.io/pricing)).
+It looks up an IP address, an AS or a domain in a workflow. No key is needed to try it, and a paid plan answers more fields, at the volume you need ([pricing](https://internetdata.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=n8n-plugin)).
 
 n8n has verified it: [InternetData on n8n](https://n8n.io/integrations/internetdata/).
 
@@ -44,7 +44,7 @@ Paste this into an n8n canvas: a manual trigger, then the InternetData node look
 
 ## Credentials
 
-Authentication defaults to None, which needs no key and answers the fields in the table above. For the fields your plan includes, set Authentication to API Key and create an InternetData API credential with a key from the [console](https://app.internetdata.io), with the Lookups scope. The credential's test checks the key without spending a lookup.
+Authentication defaults to None, which needs no key and answers the fields in the table above. For the fields your plan includes, set Authentication to API Key and create an InternetData API credential with a key from the [console](https://app.internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=n8n-plugin), with the Lookups scope. The credential's test checks the key without spending a lookup.
 
 ## Compatibility
 
@@ -62,7 +62,7 @@ There are official InternetData client libraries available for many languages in
 
 Geolocation, anonymity, ownership, network, service and domain data for any IP address, AS or domain, by API or as databases you download.
 
-[<picture><source media="(prefers-color-scheme: dark)" srcset="https://s3.internetdata.io/internetdata-public/brand/logo-dark.svg"><img src="https://s3.internetdata.io/internetdata-public/brand/logo.svg" alt="InternetData" height="40"/></picture>](https://internetdata.io/)
+[<picture><source media="(prefers-color-scheme: dark)" srcset="https://s3.internetdata.io/internetdata-public/brand/logo-dark.svg"><img src="https://s3.internetdata.io/internetdata-public/brand/logo.svg" alt="InternetData" height="40"/></picture>](https://internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=n8n-plugin)
 
 ## License
 
