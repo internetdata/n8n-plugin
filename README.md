@@ -48,7 +48,7 @@ Authentication defaults to None, which needs no key and answers the fields in th
 
 ## Compatibility
 
-Tested with n8n 3.5.6 (`scripts/e2e.sh`, which runs the node inside n8n's own image).
+Tested with n8n 3.6.4 (`scripts/e2e.sh`, which runs the node inside n8n's own image).
 
 ## Development
 
