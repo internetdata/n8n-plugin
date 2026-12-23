@@ -23,12 +23,14 @@ const CAPPED_DESCRIPTION = 'Lookups answer in full again once the quota resets, 
 
 const NOTHING = 'Nothing to look up';
 
-// Long enough for any answer, and short enough that a sign-up form waiting on the workflow isn't held up.
+// For an address, long enough for any answer and short enough that a sign-up form waiting on the workflow isn't held
+// up. An AS or a domain has more to gather, and no visitor waits on it.
 const TIMEOUT_MS = 2500;
+const LONG_TIMEOUT_MS = 10_000;
 
-// The API's paths hold more than addresses: `myip` answers for whoever asks, which here is the n8n server. What
-// passes this and is no address, the API refuses.
-const ADDRESS = /^(?=.*[.:])[\da-f.:]+(%\S+)?$/i;
+// The API's paths hold more than addresses: `myip` answers for whoever asks, which here is the n8n server, and `abc.de`
+// is a domain. What passes this and is no address, the API refuses.
+const ADDRESS = /^(?:\d{1,3}(?:\.\d{1,3}){3}|[\da-f.]*:[\da-f.:]*(?:%\S+)?)$/i;
 
 type Resource = 'ip' | 'asn' | 'domain';
 
@@ -206,13 +208,14 @@ export class InternetData implements INodeType {
                 }
                 throw new NodeOperationError(this.getNode(), message, { itemIndex: i });
             }
-            const timeout = Number(this.getNodeParameter('options.timeout', i, TIMEOUT_MS));
+            const wait = resource === 'ip' ? TIMEOUT_MS : LONG_TIMEOUT_MS;
+            const timeout = Number(this.getNodeParameter('options.timeout', i, wait));
             const options: IHttpRequestOptions = {
                 method: 'GET',
                 url: BASE_URL + lookupPath(resource, value),
                 headers: { 'User-Agent': USER_AGENT },
                 json: true,
-                timeout: timeout > 0 ? timeout : TIMEOUT_MS,
+                timeout: timeout > 0 ? timeout : wait,
             };
             let answer: IDataObject;
             try {

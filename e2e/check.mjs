@@ -26,8 +26,9 @@ const checks = kind === 'keyed' ? [
     ['No answer', (j, e, run) => /time/i.test(j.error ?? '') && run.executionTime < 8000, 'an answer that never comes fails the item in 2.5 s, whatever an empty Timeout says'],
     ['No address', (j, e, run) => run.data.main[0].length === 0 && run.data.main[1]?.[0]?.json.error === 'Nothing to look up', 'an item with no address goes to the error output'],
     ['Capped aside', (j, e, run) => run.data.main[0].length === 0 && run.data.main[1]?.[0]?.json.error === CAPPED && run.data.main[1][0].json.details?.cap_reached === true, 'a capped answer goes to the error output, with its basics as the details'],
-    ['Each row', (j, e, run) => run.data.main[0].length === 3 && j.error === 'Nothing to look up' && run.data.main[0][2].json.ip === '1.1.1.1', 'a row with no address fails alone, and the others are looked up'],
+    ['Each row', (j, e, run) => run.data.main[0].length === 4 && j.error === 'Nothing to look up' && run.data.main[0][2].json.ip === '1.1.1.1', 'a row with no address fails alone, and the others are looked up'],
     ['Each row', (j, e, run) => run.data.main[0][1]?.json.error === '"myip" is not an IP address', "a word the API answers for the caller's own address fails the item"],
+    ['Each row', (j, e, run) => run.data.main[0][3]?.json.error === '"abc.de" is not an IP address', 'a domain spelled in hex digits is no address either'],
     ['Capped, stopping', (j, e) => e?.message === CAPPED, 'without Continue On Fail a capped answer stops the workflow'],
 ] : kind === 'stub-spent' ? [
     ['Spent day, stopping', (j, e) => e?.message === SPENT, "a spent day stops the workflow under the API's own words"],

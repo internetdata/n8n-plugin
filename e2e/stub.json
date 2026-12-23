@@ -33,7 +33,7 @@
      "onError": "continueErrorOutput", "parameters": {"authentication": "apiKey", "resource": "ip", "operation": "lookup", "ip": "146.70.116.130"},
      "credentials": {"internetDataApi": {"id": "e2eKey00000002", "name": "Not a key"}}},
     {"id": "s8", "name": "List", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [1200, 0],
-     "parameters": {"mode": "raw", "jsonOutput": "{\"rows\": [{\"ip\": null}, {\"ip\": \"myip\"}, {\"ip\": \"1.1.1.1\"}]}", "options": {}}},
+     "parameters": {"mode": "raw", "jsonOutput": "{\"rows\": [{\"ip\": null}, {\"ip\": \"myip\"}, {\"ip\": \"1.1.1.1\"}, {\"ip\": \"abc.de\"}]}", "options": {}}},
     {"id": "s9", "name": "Rows", "type": "n8n-nodes-base.splitOut", "typeVersion": 1, "position": [1400, 0],
      "parameters": {"fieldToSplitOut": "rows", "options": {}}},
     {"id": "s10", "name": "Each row", "type": "n8n-nodes-internetdata.internetData", "typeVersion": 1, "position": [1600, 0],
