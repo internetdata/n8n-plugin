@@ -2,6 +2,17 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 0.2.0 - 2026-12-23
+
+### Features
+
+- Fail a lookup that gets no answer in 2.5 seconds, or 10 for an AS or a domain, with a **Timeout** option to change it ([`bca52d3`](https://github.com/internetdata/n8n-plugin/commit/bca52d3aa27cadf8a90d88df53a6e5bf6b9e617c))
+
+### Fixes
+
+- Fail an item whose address field is empty, or holds `myip` or a domain, on its own: each was answered for something other than the visitor, or stopped the node ([`57f7450`](https://github.com/internetdata/n8n-plugin/commit/57f74500e83ed3503c4e8d9cacc140e8cfafbb5c))
+- Send an answer past your quota to the error output when that's on ([`bca52d3`](https://github.com/internetdata/n8n-plugin/commit/bca52d3aa27cadf8a90d88df53a6e5bf6b9e617c))
+
 ## 0.1.7 - 2026-12-15
 
 ### Fixes
