@@ -23,7 +23,9 @@ In n8n, open Settings > Community Nodes, choose Install, and enter `n8n-nodes-in
 
 Each answer is the API's JSON as is, one item per input item. The node is usable as a tool by n8n's AI Agent.
 
-Once your organization's quota is used up, a lookup with a key fails until it resets. A failed lookup carries the API's own message, and with Continue On Fail on, the item holds it as `error` and the workflow carries on.
+Once your organization's quota is used up, a lookup with a key fails until it resets. A failed lookup carries the API's own message, and with Continue On Fail on, the item holds it as `error` and the workflow carries on. With the node's error output on, the item leaves by that one.
+
+An IP Address field that comes up empty, or holds something that isn't an address, fails its own item and no other. So does a lookup that gets no answer in 2.5 seconds: the **Timeout** option waits longer, or less. A workflow that guards a form should therefore decide what an item with an `error` means, since it says nothing about the visitor.
 
 ## Example Workflow
 

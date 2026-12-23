@@ -1,6 +1,7 @@
 // A stand-in for the API, served as api.internetdata.io inside the e2e's own Docker network, for
 // what prod can't be made to answer on demand: a key's answer past its organization's lookups with
-// every field, and a spent day without a key. A full answer echoes the request's user agent.
+// every field, a spent day without a key, and an answer that takes too long. A full answer echoes the
+// request's user agent.
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:https';
 
@@ -14,6 +15,9 @@ const BASICS = {
 
 const server = createServer({ key: readFileSync('/certs/key.pem'), cert: readFileSync('/certs/cert.pem') }, (req, res) => {
     const keyed = (req.headers.authorization ?? '').startsWith('Bearer ');
+    if (req.url === '/9.9.9.9') {
+        return; // never answered
+    }
     let status = 200;
     let body;
     if (req.url === '/146.70.116.130' && keyed) {

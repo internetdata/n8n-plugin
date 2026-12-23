@@ -21,6 +21,15 @@ const CAPPED = 'Your organization\'s quota is used up, so this answer has the ba
 const CAPPED_DESCRIPTION = 'Lookups answer in full again once the quota resets, or on a paid plan once the overage cap ' +
     'is raised in Billing. The answer\'s basics are in the item\'s result when Continue On Fail is on.';
 
+const NOTHING = 'Nothing to look up';
+
+// Long enough for any answer, and short enough that a sign-up form waiting on the workflow isn't held up.
+const TIMEOUT_MS = 2500;
+
+// The API's paths hold more than addresses: `myip` answers for whoever asks, which here is the n8n server. What
+// passes this and is no address, the API refuses.
+const ADDRESS = /^(?=.*[.:])[\da-f.:]+(%\S+)?$/i;
+
 type Resource = 'ip' | 'asn' | 'domain';
 
 export class InternetData implements INodeType {
@@ -155,6 +164,23 @@ export class InternetData implements INodeType {
                 description: 'The domain to look up',
                 displayOptions: { show: { resource: ['domain'] } },
             },
+            {
+                displayName: 'Options',
+                name: 'options',
+                type: 'collection',
+                placeholder: 'Add option',
+                default: {},
+                options: [
+                    {
+                        displayName: 'Timeout',
+                        name: 'timeout',
+                        type: 'number',
+                        typeOptions: { minValue: 1 },
+                        default: TIMEOUT_MS,
+                        description: 'How many milliseconds to wait for the answer before the item fails',
+                    },
+                ],
+            },
         ],
     };
 
@@ -163,15 +189,30 @@ export class InternetData implements INodeType {
         const out: INodeExecutionData[] = [];
         for (let i = 0; i < items.length; i++) {
             const resource = this.getNodeParameter('resource', i) as Resource;
-            const value = (this.getNodeParameter(resource, i) as string).trim();
+            // An expression that finds nothing gives null or undefined, whatever the field's type.
+            const value = String(this.getNodeParameter(resource, i) ?? '').trim();
             if (value === '') {
-                throw new NodeOperationError(this.getNode(), 'Nothing to look up', { itemIndex: i });
+                if (this.continueOnFail()) {
+                    out.push({ json: { error: NOTHING }, pairedItem: { item: i } });
+                    continue;
+                }
+                throw new NodeOperationError(this.getNode(), NOTHING, { itemIndex: i });
             }
+            if (resource === 'ip' && !ADDRESS.test(value)) {
+                const message = `"${value}" is not an IP address`;
+                if (this.continueOnFail()) {
+                    out.push({ json: { error: message }, pairedItem: { item: i } });
+                    continue;
+                }
+                throw new NodeOperationError(this.getNode(), message, { itemIndex: i });
+            }
+            const timeout = Number(this.getNodeParameter('options.timeout', i, TIMEOUT_MS));
             const options: IHttpRequestOptions = {
                 method: 'GET',
                 url: BASE_URL + lookupPath(resource, value),
                 headers: { 'User-Agent': USER_AGENT },
                 json: true,
+                timeout: timeout > 0 ? timeout : TIMEOUT_MS,
             };
             let answer: IDataObject;
             try {
@@ -191,7 +232,9 @@ export class InternetData implements INodeType {
             }
             if (answer.cap_reached === true) {
                 if (this.continueOnFail()) {
-                    out.push({ json: { error: CAPPED, result: answer }, pairedItem: { item: i } });
+                    // n8n sends an item to the error output only when it holds nothing beside `error` and `details`.
+                    const basics = this.getNode().onError === 'continueErrorOutput' ? 'details' : 'result';
+                    out.push({ json: { error: CAPPED, [basics]: answer }, pairedItem: { item: i } });
                     continue;
                 }
                 throw new NodeOperationError(this.getNode(), CAPPED, {
