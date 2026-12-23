@@ -9,17 +9,18 @@
 #
 # n8n's lint looks for package.json from the file upwards and stops one level
 # short of the root, so the repo is mounted two levels deep, never at /app. The
-# scan runs with peers on: the repo's legacy-peer-deps would drop its n8n-workflow.
+# scan runs with peers on: the repo's legacy-peer-deps would drop its n8n-workflow. It runs no
+# install script, since ssh2's optional native build hangs. The workflows run two at a time.
 
 set -euo pipefail
 
 NODE_IMAGE="node:24.15.0-bookworm"
-N8N_IMAGE="n8nio/n8n:3.6.4"
+N8N_IMAGE="n8nio/n8n:3.7.0"
 PKG="n8n-nodes-internetdata"
 
 main() {
     cd "$(dirname "$0")/.."
-    local repo
+    local repo live
     repo="$(pwd)"
     HOME_DIR="$(mktemp -d)"
     NET="n8n-e2e-$$"
@@ -28,16 +29,28 @@ main() {
     docker run --rm --memory 6g --cpus 4 -e CI=true -v "$repo":/work/n8n-plugin \
         -v "$repo/.git":/work/n8n-plugin/.git:ro -w /work/n8n-plugin \
         "$NODE_IMAGE" sh -c 'npm ci --ignore-scripts --no-audit --no-fund && npm run build && npm run lint &&
-            npm_config_legacy_peer_deps=false npx -y @n8n/scan-community-package@0.44.0 /work/n8n-plugin'
-    run_workflow "$repo" "$HOME_DIR" keyless e2eKeyless0001
+            npm_config_legacy_peer_deps=false npm_config_ignore_scripts=true \
+            npx -y @n8n/scan-community-package@0.44.0 /work/n8n-plugin'
+    live=(run_workflow "$repo" "$HOME_DIR/keyless" keyless e2eKeyless0001)
     if [ -n "${INTERNETDATA_KEY:-}" ]; then
-        run_workflow "$repo" "$HOME_DIR" keyed e2eKeyed000001
+        both "${live[*]}" "run_workflow $repo $HOME_DIR/keyed keyed e2eKeyed000001"
     else
         echo "skipped: keyed, INTERNETDATA_KEY is unset"
+        "${live[@]}"
     fi
     stand_in "$repo" "$HOME_DIR"
-    run_workflow "$repo" "$HOME_DIR" stub e2eStub0000001
-    run_workflow "$repo" "$HOME_DIR" stub-spent e2eStubSpent01
+    both "run_workflow $repo $HOME_DIR/stub stub e2eStub0000001" "run_workflow $repo $HOME_DIR/spent stub-spent e2eStubSpent01"
+}
+
+# Runs two workflows side by side, and fails when either does.
+both() {
+    local pid failed=0
+    $1 > "$HOME_DIR/first.log" 2>&1 &
+    pid=$!
+    $2 || failed=1
+    wait "$pid" || failed=1
+    cat "$HOME_DIR/first.log"
+    return "$failed"
 }
 
 cleanup() {
