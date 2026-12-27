@@ -23,7 +23,7 @@ const server = createServer({ key: readFileSync('/certs/key.pem'), cert: readFil
     if (req.url === '/146.70.116.130' && keyed) {
         body = { ip: '146.70.116.130', ...BASICS, cap_reached: true };
     } else if (req.url === '/1.1.1.1' && keyed) {
-        body = { ip: '1.1.1.1', ...BASICS, is_vpn: false, cap_reached: false, user_agent: req.headers['user-agent'] };
+        body = { ip: '1.1.1.1', ...BASICS, is_vpn: false, user_agent: req.headers['user-agent'] };
     } else if (req.url === '/8.8.8.8' && !keyed) {
         status = 429;
         body = { error: 'lookups without an API key are used up for today; a free key answers on: https://app.internetdata.io/auth/signup' };

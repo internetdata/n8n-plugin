@@ -15,12 +15,12 @@ const SPENT = 'lookups without an API key are used up for today; a free key answ
 const checks = kind === 'keyed' ? [
     // A free key answers the basics, a paid one is_vpn too. Past its organization's quota a key's answer
     // fails the item, and the IP node continues on fail, so its item is the error and the basics.
-    ['IP', (j) => (j.ip === '146.70.116.130' && j.asn?.asn > 0 && j.cap_reached === false) || (j.error === CAPPED && j.result?.ip === '146.70.116.130'), 'a key answers the basics, or the capped error and the basics past its quota'],
+    ['IP', (j) => (j.ip === '146.70.116.130' && j.asn?.asn > 0 && j.cap_reached !== true) || (j.error === CAPPED && j.result?.ip === '146.70.116.130'), 'a key answers the basics, or the capped error and the basics past its quota'],
     ['Bad IP', (j) => typeof j.error === 'string' && j.error !== '', 'a bad address is an error item'],
     ['Bad key', (j) => /401|invalid API key|Authorization failed/i.test(j.error ?? ''), 'a bad key answers 401'],
 ] : kind === 'stub' ? [
     ['Capped', (j) => j.error === CAPPED && j.result?.cap_reached === true && j.result?.asn?.asn === 9009, 'a capped answer fails the item, with its basics as the result'],
-    ['Full', (j) => j.ip === '1.1.1.1' && j.cap_reached === false && j.error === undefined, 'an answer within the lookups is the item'],
+    ['Full', (j) => j.ip === '1.1.1.1' && j.is_vpn === false && j.error === undefined, 'an answer within the lookups is the item'],
     ['Full', (j) => j.user_agent === `internetdata-n8n/${version}`, 'a lookup names the node and its version, brand first'],
     ['Spent day', (j) => j.error === SPENT, "a spent day without a key is the API's own words"],
     ['No answer', (j, e, run) => /time/i.test(j.error ?? '') && run.executionTime < 8000, 'an answer that never comes fails the item in 2.5 s, whatever an empty Timeout says'],
