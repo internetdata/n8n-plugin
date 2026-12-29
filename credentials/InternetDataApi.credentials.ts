@@ -23,7 +23,7 @@ export class InternetDataApi implements ICredentialType {
             typeOptions: { password: true },
             default: '',
             required: true,
-            description: 'An API key from the InternetData console, with the Lookups scope',
+            description: 'An API key from the InternetData console, with the Lookups permission. A free one needs no card.',
         },
     ];
 

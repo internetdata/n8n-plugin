@@ -23,6 +23,8 @@ const checks = kind === 'keyed' ? [
     ['Full', (j) => j.ip === '1.1.1.1' && j.is_vpn === false && j.error === undefined, 'an answer within the lookups is the item'],
     ['Full', (j) => j.user_agent === `internetdata-n8n/${version}`, 'a lookup names the node and its version, brand first'],
     ['Spent day', (j) => j.error === SPENT, "a spent day without a key is the API's own words"],
+    ['Version 2', (j) => j.ip === '1.1.1.1' && j.error === undefined, 'a new node left as it comes sends its key'],
+    ['Version 2, None', (j) => j.error === SPENT, 'a new node set to None sends no key'],
     ['No answer', (j, e, run) => /time/i.test(j.error ?? '') && run.executionTime < 8000, 'an answer that never comes fails the item in 2.5 s, whatever an empty Timeout says'],
     ['No address', (j, e, run) => run.data.main[0].length === 0 && run.data.main[1]?.[0]?.json.error === 'Nothing to look up', 'an item with no address goes to the error output'],
     ['Capped aside', (j, e, run) => run.data.main[0].length === 0 && run.data.main[1]?.[0]?.json.error === CAPPED && run.data.main[1][0].json.details?.cap_reached === true, 'a capped answer goes to the error output, with its basics as the details'],
@@ -30,6 +32,9 @@ const checks = kind === 'keyed' ? [
     ['Each row', (j, e, run) => run.data.main[0][1]?.json.error === '"myip" is not an IP address', "a word the API answers for the caller's own address fails the item"],
     ['Each row', (j, e, run) => run.data.main[0][3]?.json.error === '"abc.de" is not an IP address', 'a domain spelled in hex digits is no address either'],
     ['Capped, stopping', (j, e) => e?.message === CAPPED, 'without Continue On Fail a capped answer stops the workflow'],
+] : kind === 'stub-nokey' ? [
+    ['Untouched, version 1', (j) => j.error === SPENT, 'a node saved on None by an older release still sends no key'],
+    ['Untouched', (j, e) => e?.message === 'Node does not have any credentials set', 'a new node left as it comes asks for a credential'],
 ] : kind === 'stub-spent' ? [
     ['Spent day, stopping', (j, e) => e?.message === SPENT, "a spent day stops the workflow under the API's own words"],
 ] : [

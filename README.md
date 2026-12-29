@@ -46,7 +46,11 @@ Paste this into an n8n canvas: a manual trigger, then the InternetData node look
 
 ## Credentials
 
-Authentication defaults to None, which needs no key and answers the fields in the table above. For the fields your plan includes, set Authentication to API Key and create an InternetData API credential with a key from the [console](https://app.internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=n8n-plugin), with the Lookups scope. The credential's test checks the key without spending a lookup.
+From version 0.3.0, a new node starts on **API Key**. Create an InternetData API credential for it with a key from the [console](https://app.internetdata.io/?utm_source=readme&utm_medium=referral&utm_campaign=n8n-plugin), with the Lookups permission. A free key, with no card, answers the basics in the table above, and a paid plan answers more. The credential's test checks the key without spending a lookup.
+
+You can set **Authentication** to **None** to try a lookup before you have a key. Such an answer never says whether an address is a VPN or a proxy, so a workflow that decides on either needs a key.
+
+A node you added before 0.3.0 keeps the setting it had, which was None unless you changed it. Open the ones in your older workflows and check.
 
 ## Compatibility
 
@@ -54,7 +58,7 @@ Tested with n8n 3.6.4 (`scripts/e2e.sh`, which runs the node inside n8n's own im
 
 ## Development
 
-`scripts/e2e.sh` builds and lints the node and runs its workflows in `e2e/` against the API, all in Docker. With `INTERNETDATA_KEY` set it also runs the keyed one, and two run against a stand-in for the API.
+`scripts/e2e.sh` builds and lints the node and runs its workflows in `e2e/` against the API, all in Docker. With `INTERNETDATA_KEY` set it also runs the keyed one, and three run against a stand-in for the API.
 
 ## Other Integrations
 

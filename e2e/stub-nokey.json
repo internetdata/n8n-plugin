@@ -1,0 +1,17 @@
+{
+  "id": "e2eStubNoKey01",
+  "name": "internetdata stand-in, a new node left as it comes, and an old one",
+  "active": false,
+  "settings": {},
+  "connections": {
+    "Start": {"main": [[{"node": "Untouched, version 1", "type": "main", "index": 0}]]},
+    "Untouched, version 1": {"main": [[{"node": "Untouched", "type": "main", "index": 0}]]}
+  },
+  "nodes": [
+    {"id": "n1", "name": "Start", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1, "position": [0, 0], "parameters": {}},
+    {"id": "n2", "name": "Untouched, version 1", "type": "n8n-nodes-internetdata.internetData", "typeVersion": 1, "position": [200, 0],
+     "onError": "continueRegularOutput", "parameters": {"ip": "8.8.8.8"}},
+    {"id": "n3", "name": "Untouched", "type": "n8n-nodes-internetdata.internetData", "typeVersion": 2, "position": [400, 0],
+     "parameters": {"ip": "8.8.8.8"}}
+  ]
+}

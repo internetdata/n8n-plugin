@@ -34,13 +34,28 @@ const ADDRESS = /^(?:\d{1,3}(?:\.\d{1,3}){3}|[\da-f.]*:[\da-f.:]*(?:%\S+)?)$/i;
 
 type Resource = 'ip' | 'asn' | 'domain';
 
+const AUTHENTICATIONS = [
+    {
+        name: 'None',
+        value: 'none',
+        description: 'No key needed to try it. An IP answers its country, AS, hostname, Tor, relays, ' +
+            'anycast and bogon, and never whether it is a VPN',
+    },
+    {
+        name: 'API Key',
+        value: 'apiKey',
+        description: 'The fields your plan includes',
+    },
+];
+
 export class InternetData implements INodeType {
     description: INodeTypeDescription = {
         displayName: 'InternetData',
         name: 'internetData',
         icon: { light: 'file:internetdata.svg', dark: 'file:internetdata.svg' },
         group: ['transform'],
-        version: [1],
+        version: [1, 2],
+        defaultVersion: 2,
         subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
         description: 'Look up an IP address, an AS or a domain in InternetData',
         defaults: {
@@ -57,24 +72,23 @@ export class InternetData implements INodeType {
             },
         ],
         properties: [
+            // n8n saves only what differs from a default, so a workflow of version 1 left on None holds no
+            // value here, and has to go on finding None.
             {
                 displayName: 'Authentication',
                 name: 'authentication',
                 type: 'options',
-                options: [
-                    {
-                        name: 'None',
-                        value: 'none',
-                        description: 'No key needed to try it. An IP answers its country, AS, hostname, ' +
-                            'Tor, relays, anycast and bogon',
-                    },
-                    {
-                        name: 'API Key',
-                        value: 'apiKey',
-                        description: 'The fields your plan includes',
-                    },
-                ],
+                displayOptions: { show: { '@version': [1] } },
+                options: AUTHENTICATIONS,
                 default: 'none',
+            },
+            {
+                displayName: 'Authentication',
+                name: 'authentication',
+                type: 'options',
+                displayOptions: { show: { '@version': [2] } },
+                options: AUTHENTICATIONS,
+                default: 'apiKey',
             },
             {
                 displayName: 'Resource',

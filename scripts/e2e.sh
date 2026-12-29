@@ -40,6 +40,7 @@ main() {
     fi
     stand_in "$repo" "$HOME_DIR"
     both "run_workflow $repo $HOME_DIR/stub stub e2eStub0000001" "run_workflow $repo $HOME_DIR/spent stub-spent e2eStubSpent01"
+    run_workflow "$repo" "$HOME_DIR/nokey" stub-nokey e2eStubNoKey01
 }
 
 # Runs two workflows side by side, and fails when either does.
