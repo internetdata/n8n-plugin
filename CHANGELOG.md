@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 0.3.0 - 2026-12-29
+
+### Features
+
+- Start a new node on **API Key**, so it asks for a credential. On None an answer never says whether an address is a VPN's, and nothing told you so. A node already in a workflow keeps the setting it had ([`68ce95a`](https://github.com/internetdata/n8n-plugin/commit/68ce95adbe26c2e968db9f9b92d4c441d3dd9d94))
+
 ## 0.2.0 - 2026-12-23
 
 ### Features
