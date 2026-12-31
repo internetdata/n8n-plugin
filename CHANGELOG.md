@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 0.3.1 - 2026-12-31
+
+### Fixes
+
+- Start an added **Timeout** at 0, which waits as long as without it. Adding one to a lookup by AS or domain cut its wait from 10 seconds to 2.5 ([`f46fb83`](https://github.com/internetdata/n8n-plugin/commit/f46fb83b3eb8fd805c228a89c02ba7d772d83421), [`22e3b9e`](https://github.com/internetdata/n8n-plugin/commit/22e3b9e78a6904e725df4e614ff16fe0a4b5f47f))
+
 ## 0.3.0 - 2026-12-29
 
 ### Features
