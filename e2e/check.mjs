@@ -12,6 +12,8 @@ let failed = 0;
 const CAPPED = "Your organization's quota is used up, so this answer has the basics";
 const SPENT = 'lookups without an API key are used up for today; a free key answers on: https://app.internetdata.io/auth/signup';
 
+const REFUSED = 'your organization has used all its lookups for this period';
+
 const checks = kind === 'keyed' ? [
     // A free key answers the basics, a paid one is_vpn too. Past its organization's quota a key's answer
     // fails the item, and the IP node continues on fail, so its item is the error and the basics.
@@ -37,6 +39,11 @@ const checks = kind === 'keyed' ? [
     ['Untouched', (j, e) => e?.message === 'Node does not have any credentials set', 'a new node left as it comes asks for a credential'],
 ] : kind === 'stub-spent' ? [
     ['Spent day, stopping', (j, e) => e?.message === SPENT, "a spent day stops the workflow under the API's own words"],
+] : kind === 'stub-refused' ? [
+    ['Slow AS', (j, e, run) => j.asn === 64500 && run.executionTime > 3500, 'an AS that takes 4 s is waited for'],
+    ['Slow AS, Timeout', (j, e, run) => /time/i.test(j.error ?? '') && run.executionTime < 3500, 'and not past a Timeout of 1 s'],
+    ['Refused, stopping', (j, e) => e?.message === REFUSED, "a refused key stops the workflow under the API's own words"],
+    ['Refused, stopping', (j, e) => e?.context?.itemIndex === 1, 'and names the item'],
 ] : [
     ['IP', (j) => j.ip === '8.8.8.8' && j.asn?.asn === 15169 && j.is_vpn === undefined, 'keyless IPv4, no is_vpn'],
     ['IPv6', (j) => j.ip === '2606:4700:4700::1111' && j.asn?.asn === 13335, 'keyless IPv6'],

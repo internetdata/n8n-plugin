@@ -4,7 +4,7 @@
 # against https://api.internetdata.io: the keyless lookups always, and with
 # INTERNETDATA_KEY set a keyed lookup, a bad address and a bad key. Then against
 # a stand-in served as api.internetdata.io on a network of the run's own, for
-# what prod can't be made to answer: a capped answer and a spent day. Every
+# what prod can't be made to answer: a capped answer, a spent day, a refused key and a slow AS. Every
 # install, build and lint runs in a container: the dev dependencies are n8n's.
 #
 # n8n's lint looks for package.json from the file upwards and stops one level
@@ -15,7 +15,7 @@
 set -euo pipefail
 
 NODE_IMAGE="node:24.15.0-bookworm"
-N8N_IMAGE="n8nio/n8n:3.7.0"
+N8N_IMAGE="n8nio/n8n:3.7.6"
 PKG="n8n-nodes-internetdata"
 
 main() {
@@ -29,8 +29,9 @@ main() {
     docker run --rm --memory 6g --cpus 4 -e CI=true -v "$repo":/work/n8n-plugin \
         -v "$repo/.git":/work/n8n-plugin/.git:ro -w /work/n8n-plugin \
         "$NODE_IMAGE" sh -c 'npm ci --ignore-scripts --no-audit --no-fund && npm run build && npm run lint &&
+            node e2e/options.mjs &&
             npm_config_legacy_peer_deps=false npm_config_ignore_scripts=true \
-            npx -y @n8n/scan-community-package@0.44.0 /work/n8n-plugin'
+            npx -y @n8n/scan-community-package@0.45.4 /work/n8n-plugin'
     live=(run_workflow "$repo" "$HOME_DIR/keyless" keyless e2eKeyless0001)
     if [ -n "${INTERNETDATA_KEY:-}" ]; then
         both "${live[*]}" "run_workflow $repo $HOME_DIR/keyed keyed e2eKeyed000001"
@@ -40,7 +41,7 @@ main() {
     fi
     stand_in "$repo" "$HOME_DIR"
     both "run_workflow $repo $HOME_DIR/stub stub e2eStub0000001" "run_workflow $repo $HOME_DIR/spent stub-spent e2eStubSpent01"
-    run_workflow "$repo" "$HOME_DIR/nokey" stub-nokey e2eStubNoKey01
+    both "run_workflow $repo $HOME_DIR/nokey stub-nokey e2eStubNoKey01" "run_workflow $repo $HOME_DIR/refused stub-refused e2eStubRefused1"
 }
 
 # Runs two workflows side by side, and fails when either does.

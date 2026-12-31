@@ -187,12 +187,23 @@ export class InternetData implements INodeType {
                 placeholder: 'Add option',
                 default: {},
                 options: [
+                    // Adding an option fills in its default, so each resource has the wait it has without one.
                     {
                         displayName: 'Timeout',
                         name: 'timeout',
                         type: 'number',
                         typeOptions: { minValue: 1 },
+                        displayOptions: { show: { '/resource': ['ip'] } },
                         default: TIMEOUT_MS,
+                        description: 'How many milliseconds to wait for the answer before the item fails',
+                    },
+                    {
+                        displayName: 'Timeout',
+                        name: 'timeout',
+                        type: 'number',
+                        typeOptions: { minValue: 1 },
+                        displayOptions: { show: { '/resource': ['asn', 'domain'] } },
+                        default: LONG_TIMEOUT_MS,
                         description: 'How many milliseconds to wait for the answer before the item fails',
                     },
                 ],
