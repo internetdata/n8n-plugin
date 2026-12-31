@@ -187,24 +187,16 @@ export class InternetData implements INodeType {
                 placeholder: 'Add option',
                 default: {},
                 options: [
-                    // Adding an option fills in its default, so each resource has the wait it has without one.
+                    // Adding an option fills in its default, whatever the resource is or is changed to, so the
+                    // default stands for the wait each resource has without it.
                     {
                         displayName: 'Timeout',
                         name: 'timeout',
                         type: 'number',
-                        typeOptions: { minValue: 1 },
-                        displayOptions: { show: { '/resource': ['ip'] } },
-                        default: TIMEOUT_MS,
-                        description: 'How many milliseconds to wait for the answer before the item fails',
-                    },
-                    {
-                        displayName: 'Timeout',
-                        name: 'timeout',
-                        type: 'number',
-                        typeOptions: { minValue: 1 },
-                        displayOptions: { show: { '/resource': ['asn', 'domain'] } },
-                        default: LONG_TIMEOUT_MS,
-                        description: 'How many milliseconds to wait for the answer before the item fails',
+                        typeOptions: { minValue: 0 },
+                        default: 0,
+                        description: 'How many milliseconds to wait for the answer before the item fails. ' +
+                            'At 0, that is 2500 for an IP address and 10000 for an AS or a domain.',
                     },
                 ],
             },
@@ -234,7 +226,7 @@ export class InternetData implements INodeType {
                 throw new NodeOperationError(this.getNode(), message, { itemIndex: i });
             }
             const wait = resource === 'ip' ? TIMEOUT_MS : LONG_TIMEOUT_MS;
-            const timeout = Number(this.getNodeParameter('options.timeout', i, wait));
+            const timeout = Number(this.getNodeParameter('options.timeout', i, 0));
             const options: IHttpRequestOptions = {
                 method: 'GET',
                 url: BASE_URL + lookupPath(resource, value),

@@ -40,8 +40,8 @@ const checks = kind === 'keyed' ? [
 ] : kind === 'stub-spent' ? [
     ['Spent day, stopping', (j, e) => e?.message === SPENT, "a spent day stops the workflow under the API's own words"],
 ] : kind === 'stub-refused' ? [
-    ['Slow AS', (j, e, run) => j.asn === 64500 && run.executionTime > 3500, 'an AS that takes 4 s is waited for'],
-    ['Slow AS, Timeout', (j, e, run) => /time/i.test(j.error ?? '') && run.executionTime < 3500, 'and not past a Timeout of 1 s'],
+    ['Slow AS', (j, e, run) => j.asn === 64500 && run.executionTime > 3500, 'an AS that takes 4 s is waited for with a Timeout just added'],
+    ['Slow AS, Timeout', (j, e, run) => /time/i.test(j.error ?? '') && run.executionTime < 3500, 'and not past one of 1 s'],
     ['Refused, stopping', (j, e) => e?.message === REFUSED, "a refused key stops the workflow under the API's own words"],
     ['Refused, stopping', (j, e) => e?.context?.itemIndex === 1, 'and names the item'],
 ] : [

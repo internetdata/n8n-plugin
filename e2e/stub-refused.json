@@ -84,7 +84,10 @@
       "parameters": {
         "authentication": "none",
         "resource": "asn",
-        "asn": "AS64500"
+        "asn": "AS64500",
+        "options": {
+          "timeout": 0
+        }
       },
       "onError": "continueRegularOutput"
     },
